@@ -644,6 +644,21 @@ input, select, textarea {
   overflow: hidden;
 }
 
+/* Tabel dashboard: isi bisa di-scroll, header tetap terlihat, halaman tidak ikut panjang */
+.tugas-table-wrap--scroll {
+  max-height: max(280px, calc(100vh - 470px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.tugas-table-wrap--scroll .tugas-table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
 .tugas-table {
   width: 100%;
   border-collapse: collapse;

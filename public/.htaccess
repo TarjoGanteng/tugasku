@@ -1,6 +1,5 @@
 Options -MultiViews
 RewriteEngine On
-RewriteBase /tugasku/public/
 
 # Serve existing files directly
 RewriteCond %{REQUEST_FILENAME} -f [OR]

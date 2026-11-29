@@ -23,7 +23,7 @@ renderHead('Dashboard', 'Dashboard tugas kuliah mahasiswa TugasKu - sistem manaj
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
         </svg>
-        + Tambah Tugas
+        Tambah Tugas
       </button>
     </div>
 
@@ -103,7 +103,7 @@ renderHead('Dashboard', 'Dashboard tugas kuliah mahasiswa TugasKu - sistem manaj
       </div>
 
       <!-- Table (Desktop ≥ 1024px) -->
-      <div id="tugas-table-wrap" class="tugas-table-wrap" style="display:none">
+      <div id="tugas-table-wrap" class="tugas-table-wrap tugas-table-wrap--scroll" style="display:none">
         <table class="tugas-table" id="tugas-table" aria-label="Daftar tugas">
           <thead>
             <tr>
@@ -270,7 +270,7 @@ import {
   formatDeadlineText, formatSisaWaktu,
   openModal, closeModal,
   showFormErrors, clearFormErrors,
-  showQuickStatusMenu, statusClass,
+  showQuickStatusMenu, positionFloatingMenu, statusClass,
   updateSidebarCounts, setupTopbarSearch, setupMobileDrawer
 } from './assets/js/ui.js';
 
@@ -609,6 +609,7 @@ function showMoreMenu(btn, tugas, wrap) {
   menu.appendChild(hapusItem);
 
   wrap.appendChild(menu);
+  positionFloatingMenu(menu, btn);
 
   setTimeout(() => {
     document.addEventListener('click', function closeMenu(e) {

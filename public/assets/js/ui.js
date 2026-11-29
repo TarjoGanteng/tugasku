@@ -274,6 +274,40 @@ export function setupDropdownClose() {
   });
 }
 
+/**
+ * Posisikan menu dropdown dengan position:fixed agar tidak terpotong
+ * oleh container ber-overflow:hidden (mis. tabel). Membuka ke atas jika
+ * ruang di bawah tidak cukup. Menu ditutup saat halaman di-scroll/resize.
+ */
+export function positionFloatingMenu(menu, anchor) {
+  menu.style.position = 'fixed';
+  menu.style.right = 'auto';
+  menu.style.visibility = 'hidden';
+
+  const a = anchor.getBoundingClientRect();
+  const m = menu.getBoundingClientRect();
+  const gap = 4;
+
+  let top = a.bottom + gap;
+  if (top + m.height > window.innerHeight - 8 && a.top - gap - m.height > 8) {
+    top = a.top - gap - m.height;
+  }
+  let left = a.right - m.width;
+  left = Math.max(8, Math.min(left, window.innerWidth - m.width - 8));
+
+  menu.style.top = `${top}px`;
+  menu.style.left = `${left}px`;
+  menu.style.visibility = '';
+
+  const dismiss = () => {
+    menu.remove();
+    window.removeEventListener('scroll', dismiss, true);
+    window.removeEventListener('resize', dismiss);
+  };
+  window.addEventListener('scroll', dismiss, true);
+  window.addEventListener('resize', dismiss);
+}
+
 // ---- Quick Status Dropdown ---- //
 
 /**
@@ -331,6 +365,7 @@ export function showQuickStatusMenu(btn, currentStatus, onSelect) {
   const wrap = btn.closest('.quick-status-wrap') || btn.parentElement;
   wrap.style.position = 'relative';
   wrap.appendChild(menu);
+  positionFloatingMenu(menu, btn);
 
   // Close on outside click
   setTimeout(() => {
