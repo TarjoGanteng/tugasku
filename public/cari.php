@@ -204,10 +204,44 @@ let filters = getFiltersFromUrl();
     }
   } catch(e) {}
 
-  await loadMataKuliah();
-  await loadRingkasan();
+  // SWR Cache untuk Ringkasan Status Count
+  try {
+    const cachedRingkasan = sessionStorage.getItem('tugasku_cache_ringkasan');
+    if (cachedRingkasan) {
+      const data = JSON.parse(cachedRingkasan);
+      updateSidebarCounts(data);
+      const statusCounts = {
+        'Belum': data.belum,
+        'Dalam Proses': data.dalam_proses,
+        'Selesai': data.selesai,
+      };
+      Object.entries(statusCounts).forEach(([st, cnt]) => {
+        const el = document.querySelector(`[data-status-count="${st}"]`);
+        if (el) el.textContent = cnt;
+      });
+    }
+  } catch(e) {}
+
+  // SWR Cache Instant Display Hasil Tugas jika tanpa filter spesifik
+  const isDefaultView = !filters.q && filters.status.length === 0 && filters.id_mk.length === 0 && filters.prioritas.length === 0 && filters.tempo === 'semua';
+  if (isDefaultView) {
+    try {
+      const cachedTugas = sessionStorage.getItem('tugasku_cache_tugas');
+      if (cachedTugas) {
+        const list = JSON.parse(cachedTugas);
+        if (list.length > 0) {
+          totalSemua = list.length;
+          renderResults(list, { total_hasil: list.length, total_semua: list.length });
+        }
+      }
+    } catch(e) {}
+  }
+
   restoreFiltersToUI();
-  await search();
+
+  // Load paralel bersamaan (tidak blocking satu per satu)
+  Promise.all([loadMataKuliah(), loadRingkasan()]);
+  await search(isDefaultView && !!sessionStorage.getItem('tugasku_cache_tugas'));
 })();
 
 async function loadMataKuliah() {
@@ -226,6 +260,9 @@ async function loadRingkasan() {
     const res = await api.getRingkasan();
     const data = res.data;
     updateSidebarCounts(data);
+    try {
+      sessionStorage.setItem('tugasku_cache_ringkasan', JSON.stringify(data));
+    } catch(e) {}
 
     // Update status count
     const statusCounts = {
@@ -304,7 +341,7 @@ function restoreFiltersToUI() {
 }
 
 // ---- Search ----
-async function search() {
+async function search(hasInstantCache = false) {
   const params = {};
   if (filters.q)         params.q         = filters.q;
   if (filters.status.length) params.status = filters.status.join(',');
@@ -314,7 +351,10 @@ async function search() {
   params.sort  = filters.sort;
   params.order = filters.order;
 
-  showResultsState('loading');
+  // Hanya tampilkan skeleton jika belum ada cache yang tampil
+  if (!hasInstantCache) {
+    showResultsState('loading');
+  }
 
   try {
     const res = await api.getDaftarTugas(params);
