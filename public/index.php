@@ -294,8 +294,22 @@ const tableWrap    = document.getElementById('tugas-table-wrap');
 setupTopbarSearch();
 setupMobileDrawer();
 setMinDeadlineDate();
+
+// SWR Cache Instant Display (Tampilkan cache dulu agar tidak ada loading jeda)
+try {
+  const cachedRingkasan = sessionStorage.getItem('tugasku_cache_ringkasan');
+  const cachedTugas = sessionStorage.getItem('tugasku_cache_tugas');
+  if (cachedRingkasan && cachedTugas) {
+    const parsedRingkasan = JSON.parse(cachedRingkasan);
+    const parsedTugas = JSON.parse(cachedTugas);
+    renderRingkasan(parsedRingkasan);
+    allTugas = parsedTugas;
+    renderTugasList(allTugas);
+  }
+} catch(e) {}
+
 loadMataKuliah();
-loadDashboard();
+loadDashboard(false); // false = jangan paksa tampilkan skeleton loading jika ada cache
 
 // Set min date pada date picker (BR-02)
 function setMinDeadlineDate() {
@@ -304,8 +318,11 @@ function setMinDeadlineDate() {
 }
 
 // ---- Load Dashboard ----
-async function loadDashboard() {
-  showState('loading');
+async function loadDashboard(forceLoading = true) {
+  // Hanya tampilkan skeleton jika belum ada data sama sekali
+  if (forceLoading && allTugas.length === 0) {
+    showState('loading');
+  }
 
   try {
     const params = {};
@@ -324,9 +341,19 @@ async function loadDashboard() {
     renderRingkasan(ringkasanRes.data);
     renderTugasList(allTugas);
 
+    // Simpan ke sessionStorage untuk instant navigation
+    if (!activeFilter && activeSort === 'deadline' && activeOrder === 'asc') {
+      try {
+        sessionStorage.setItem('tugasku_cache_ringkasan', JSON.stringify(ringkasanRes.data));
+        sessionStorage.setItem('tugasku_cache_tugas', JSON.stringify(allTugas));
+      } catch(e) {}
+    }
+
   } catch (err) {
     console.error('Load dashboard error:', err);
-    showState('error');
+    if (allTugas.length === 0) {
+      showState('error');
+    }
   }
 }
 

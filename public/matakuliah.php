@@ -178,6 +178,20 @@ const emptyEl = document.getElementById('mk-empty');
 
 setupTopbarSearch();
 setupMobileDrawer();
+
+// SWR Cache Instant Display Mata Kuliah
+try {
+  const cachedMK = sessionStorage.getItem('tugasku_cache_mk');
+  if (cachedMK) {
+    allMataKuliah = JSON.parse(cachedMK);
+    if (allMataKuliah.length > 0) {
+      loadingEl.style.display = 'none';
+      tableWrap.style.display = '';
+      renderTable(allMataKuliah);
+    }
+  }
+} catch(e) {}
+
 loadRingkasan();
 loadDaftarMK();
 
@@ -189,13 +203,20 @@ async function loadRingkasan() {
 }
 
 async function loadDaftarMK() {
-  loadingEl.style.display = '';
-  tableWrap.style.display = 'none';
-  emptyEl.style.display = 'none';
+  if (allMataKuliah.length === 0) {
+    loadingEl.style.display = '';
+    tableWrap.style.display = 'none';
+    emptyEl.style.display = 'none';
+  }
 
   try {
     const res = await api.getDaftarMK();
     allMataKuliah = res.data || [];
+
+    // Update cache
+    try {
+      sessionStorage.setItem('tugasku_cache_mk', JSON.stringify(allMataKuliah));
+    } catch(e) {}
 
     loadingEl.style.display = 'none';
     if (allMataKuliah.length === 0) {
@@ -206,7 +227,9 @@ async function loadDaftarMK() {
     }
   } catch (err) {
     loadingEl.style.display = 'none';
-    toast.error('Gagal memuat daftar mata kuliah.');
+    if (allMataKuliah.length === 0) {
+      toast.error('Gagal memuat daftar mata kuliah.');
+    }
   }
 }
 

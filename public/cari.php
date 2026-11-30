@@ -195,6 +195,15 @@ let filters = getFiltersFromUrl();
 
 // ---- Init ----
 (async () => {
+  // SWR Cache untuk Mata Kuliah Filter
+  try {
+    const cachedMK = sessionStorage.getItem('tugasku_cache_mk');
+    if (cachedMK) {
+      allMK = JSON.parse(cachedMK);
+      renderMatkulFilter(allMK);
+    }
+  } catch(e) {}
+
   await loadMataKuliah();
   await loadRingkasan();
   restoreFiltersToUI();
@@ -206,6 +215,9 @@ async function loadMataKuliah() {
     const res = await api.getDaftarMK();
     allMK = res.data || [];
     renderMatkulFilter(allMK);
+    try {
+      sessionStorage.setItem('tugasku_cache_mk', JSON.stringify(allMK));
+    } catch(e) {}
   } catch (e) {}
 }
 
