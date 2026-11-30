@@ -60,7 +60,7 @@ renderHead('Daftar Mata Kuliah', 'Kelola mata kuliah, dosen pengampu, dan SKS - 
         </div>
         <div class="state-title">Belum ada mata kuliah</div>
         <p class="state-desc">Tambahkan mata kuliah baru untuk mengelompokkan tugas-tugas kamu.</p>
-        <button class="btn btn-primary" id="btn-empty-add-mk">+ Tambah Mata Kuliah</button>
+        <button class="btn btn-primary" id="btn-empty-add-mk">Tambah Mata Kuliah</button>
       </div>
     </div>
   </main>

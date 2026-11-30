@@ -130,7 +130,7 @@ renderHead('Dashboard', 'Dashboard tugas kuliah mahasiswa TugasKu - sistem manaj
         </div>
         <div class="state-title" id="empty-title">Belum ada tugas</div>
         <p class="state-desc" id="empty-desc">Tambahkan tugas pertama kamu untuk mulai melacak progres.</p>
-        <button class="btn btn-primary" id="btn-empty-add">+ Tambah Tugas</button>
+        <button class="btn btn-primary" id="btn-empty-add">Tambah Tugas</button>
         <button class="btn btn-secondary" id="btn-reset-filter" style="display:none">Reset Filter</button>
       </div>
 
