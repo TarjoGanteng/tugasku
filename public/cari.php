@@ -165,7 +165,7 @@ import { toast } from './assets/js/toast.js';
 import {
   createStatusBadge, createUrgentBadge,
   formatDeadlineText, formatSisaWaktu,
-  updateSidebarCounts, setupTopbarSearch, setupMobileDrawer
+  updateSidebarCounts, setupMobileDrawer
 } from './assets/js/ui.js';
 
 // ---- State ----
@@ -174,7 +174,6 @@ let allMK = [];
 let totalSemua = 0;
 let debounceTimer = null;
 
-setupTopbarSearch();
 setupMobileDrawer();
 
 // Read state dari URL query string

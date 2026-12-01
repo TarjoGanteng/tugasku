@@ -166,7 +166,7 @@ import { toast } from './assets/js/toast.js';
 import {
   openModal, closeModal,
   showFormErrors, clearFormErrors,
-  updateSidebarCounts, setupTopbarSearch, setupMobileDrawer
+  updateSidebarCounts, setupMobileDrawer
 } from './assets/js/ui.js';
 
 let allMataKuliah = [];
@@ -178,7 +178,6 @@ const loadingEl = document.getElementById('mk-loading');
 const tableWrap = document.getElementById('mk-table-wrap');
 const emptyEl = document.getElementById('mk-empty');
 
-setupTopbarSearch();
 setupMobileDrawer();
 
 // SWR Cache Instant Display Mata Kuliah

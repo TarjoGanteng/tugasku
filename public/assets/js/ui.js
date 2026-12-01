@@ -405,19 +405,6 @@ export function setupMobileDrawer() {
   });
 }
 
-// ---- Topbar search shortcut ---- //
-
-export function setupTopbarSearch() {
-  const searchInput = document.querySelector('.topbar-search');
-  if (!searchInput) return;
-
-  searchInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && searchInput.value.trim()) {
-      window.location.href = `cari.php?q=${encodeURIComponent(searchInput.value.trim())}`;
-    }
-  });
-}
-
 // ---- Update Sidebar Status Count ---- //
 
 export function updateSidebarCounts(ringkasan) {

@@ -271,7 +271,7 @@ import {
   openModal, closeModal,
   showFormErrors, clearFormErrors,
   showQuickStatusMenu, positionFloatingMenu, statusClass,
-  updateSidebarCounts, setupTopbarSearch, setupMobileDrawer
+  updateSidebarCounts, setupMobileDrawer
 } from './assets/js/ui.js';
 
 // ---- State ----
@@ -291,7 +291,6 @@ const stateError   = document.getElementById('state-error');
 const tableWrap    = document.getElementById('tugas-table-wrap');
 
 // ---- Init ----
-setupTopbarSearch();
 setupMobileDrawer();
 setMinDeadlineDate();
 

@@ -257,7 +257,7 @@ import {
   formatDeadlineText, formatSisaWaktu,
   openModal, closeModal,
   showFormErrors, clearFormErrors,
-  updateSidebarCounts, setupTopbarSearch, setupMobileDrawer
+  updateSidebarCounts, setupMobileDrawer
 } from './assets/js/ui.js';
 
 // ---- Get tugas ID from URL ----
@@ -268,7 +268,6 @@ let currentTugas   = null;
 let countdownTimer = null;
 let waktuServer    = null;
 
-setupTopbarSearch();
 setupMobileDrawer();
 
 // ---- Load Detail ----
