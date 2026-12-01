@@ -46,18 +46,18 @@ renderHead('Masuk', 'Masuk ke ruang kerja TugasKu - Aplikasi Web INF60285', fals
     </div>
 
     <form id="login-form" method="POST" action="login.php" novalidate>
-      <div class="form-group">
+      <div class="form-field">
         <label class="form-label" for="field-username">Username</label>
-        <input type="text" id="field-username" name="username" class="form-control"
+        <input type="text" id="field-username" name="username" class="form-input"
                placeholder="Masukkan username" autocomplete="username" required
                value="<?= htmlspecialchars($serverUsername) ?>">
         <div class="form-error" id="err-username"></div>
       </div>
 
-      <div class="form-group">
+      <div class="form-field">
         <label class="form-label" for="field-password">Password</label>
         <div class="login-password-wrap">
-          <input type="password" id="field-password" name="password" class="form-control"
+          <input type="password" id="field-password" name="password" class="form-input"
                  placeholder="Masukkan password" autocomplete="current-password" required>
           <button type="button" id="btn-toggle-password" class="login-eye-btn"
                   aria-label="Tampilkan atau sembunyikan password" aria-pressed="false">
@@ -70,7 +70,7 @@ renderHead('Masuk', 'Masuk ke ruang kerja TugasKu - Aplikasi Web INF60285', fals
         <div class="form-error" id="err-password"></div>
       </div>
 
-      <button type="submit" id="btn-login-submit" class="btn btn-primary w-full" style="margin-top:8px;justify-content:center">
+      <button type="submit" id="btn-login-submit" class="btn btn-primary w-full" style="margin-top:8px;min-height:42px;justify-content:center">
         Masuk ke Dashboard
       </button>
     </form>
@@ -115,8 +115,8 @@ renderHead('Masuk', 'Masuk ke ruang kerja TugasKu - Aplikasi Web INF60285', fals
       alertBox.classList.remove('show');
       document.getElementById('err-username').textContent = '';
       document.getElementById('err-password').textContent = '';
-      userInput.classList.remove('is-invalid');
-      passInput.classList.remove('is-invalid');
+      userInput.removeAttribute('aria-invalid');
+      passInput.removeAttribute('aria-invalid');
     }
 
     toggleBtn.addEventListener('click', () => {
@@ -142,12 +142,12 @@ renderHead('Masuk', 'Masuk ke ruang kerja TugasKu - Aplikasi Web INF60285', fals
       let valid = true;
       if (!username) {
         document.getElementById('err-username').textContent = 'Username wajib diisi.';
-        userInput.classList.add('is-invalid');
+        userInput.setAttribute('aria-invalid', 'true');
         valid = false;
       }
       if (!password) {
         document.getElementById('err-password').textContent = 'Password wajib diisi.';
-        passInput.classList.add('is-invalid');
+        passInput.setAttribute('aria-invalid', 'true');
         valid = false;
       }
       if (!valid) return;

@@ -2241,17 +2241,17 @@ input, select, textarea {
 
 .login-card {
   width: 100%;
-  max-width: 410px;
+  max-width: 420px;
   background: var(--c-surface);
   border: 1.5px solid var(--c-border);
   border-radius: var(--r-card);
   box-shadow: var(--shadow-lg);
-  padding: var(--sp-6);
+  padding: 32px;
 }
 
 .login-header {
   text-align: center;
-  margin-bottom: var(--sp-5);
+  margin-bottom: 24px;
 }
 
 .login-logo {
@@ -2297,34 +2297,39 @@ input, select, textarea {
 
 .login-password-wrap {
   position: relative;
+  width: 100%;
 }
 
-.login-password-wrap .form-control {
-  padding-right: 42px;
+.login-password-wrap .form-input {
+  padding-right: 44px;
 }
 
 .login-eye-btn {
   position: absolute;
-  right: 8px;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
   background: none;
   border: none;
   color: var(--c-text-muted);
   cursor: pointer;
-  padding: 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: color var(--t-fast), background var(--t-fast);
 }
 
 .login-eye-btn:hover {
   color: var(--c-text);
+  background: var(--c-bg);
 }
 
 .login-demo-box {
   margin-top: var(--sp-5);
-  padding: var(--sp-3);
+  padding: 12px 14px;
   border-radius: var(--r-btn);
   background: var(--c-bg);
   border: 1px dashed var(--c-border);
@@ -2333,7 +2338,17 @@ input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
+  line-height: 1.7;
+}
+
+.login-demo-box code {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-weight: 600;
+  color: var(--c-text);
 }
 
 .login-footer-link {
