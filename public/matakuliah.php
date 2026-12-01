@@ -27,13 +27,11 @@ renderHead('Daftar Mata Kuliah', 'Kelola mata kuliah, dosen pengampu, dan SKS - 
 
     <!-- Container Grid/Table -->
     <div id="mk-container">
-      <div id="mk-loading" class="tugas-table-wrap" role="status" aria-live="polite">
-        <table class="tugas-table" aria-hidden="true"><tbody>
-          <tr><td><div class="skeleton skeleton-row"></div></td></tr>
-          <tr><td><div class="skeleton skeleton-row"></div></td></tr>
-          <tr><td><div class="skeleton skeleton-row"></div></td></tr>
-        </tbody></table>
-        <p class="text-center text-muted" style="padding:16px">Memuat data mata kuliah…</p>
+      <div id="mk-loading" role="status" aria-live="polite" style="padding:16px 0">
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+        <div class="skeleton skeleton-row"></div>
+        <p class="text-center text-muted" style="padding:16px 0 0 0">Memuat data mata kuliah…</p>
       </div>
 
       <div id="mk-table-wrap" class="tugas-table-wrap" style="display:none">
@@ -51,6 +49,9 @@ renderHead('Daftar Mata Kuliah', 'Kelola mata kuliah, dosen pengampu, dan SKS - 
           <tbody id="mk-tbody"></tbody>
         </table>
       </div>
+
+      <!-- Tampilan Kartu Khusus Layar HP / Tablet (< 1024px) -->
+      <div id="mk-cards" class="tugas-cards"></div>
 
       <div id="mk-empty" class="state-view" style="display:none" role="status">
         <div class="state-icon empty" aria-hidden="true">
@@ -172,6 +173,7 @@ let allMataKuliah = [];
 let pendingDeleteMK = null;
 
 const tbody = document.getElementById('mk-tbody');
+const cardsEl = document.getElementById('mk-cards');
 const loadingEl = document.getElementById('mk-loading');
 const tableWrap = document.getElementById('mk-table-wrap');
 const emptyEl = document.getElementById('mk-empty');
@@ -187,7 +189,9 @@ try {
     if (allMataKuliah.length > 0) {
       loadingEl.style.display = 'none';
       tableWrap.style.display = '';
+      cardsEl.style.display = '';
       renderTable(allMataKuliah);
+      renderCards(allMataKuliah);
     }
   }
 } catch(e) {}
@@ -206,6 +210,7 @@ async function loadDaftarMK() {
   if (allMataKuliah.length === 0) {
     loadingEl.style.display = '';
     tableWrap.style.display = 'none';
+    cardsEl.style.display = 'none';
     emptyEl.style.display = 'none';
   }
 
@@ -220,10 +225,15 @@ async function loadDaftarMK() {
 
     loadingEl.style.display = 'none';
     if (allMataKuliah.length === 0) {
+      tableWrap.style.display = 'none';
+      cardsEl.style.display = 'none';
       emptyEl.style.display = 'flex';
     } else {
+      emptyEl.style.display = 'none';
       tableWrap.style.display = '';
+      cardsEl.style.display = '';
       renderTable(allMataKuliah);
+      renderCards(allMataKuliah);
     }
   } catch (err) {
     loadingEl.style.display = 'none';
@@ -231,6 +241,104 @@ async function loadDaftarMK() {
       toast.error('Gagal memuat daftar mata kuliah.');
     }
   }
+}
+
+function renderCards(list) {
+  cardsEl.innerHTML = '';
+
+  list.forEach(mk => {
+    const card = document.createElement('div');
+    card.className = 'tugas-card';
+    card.dataset.id = mk.id_mk;
+
+    // Header: Nama Mata Kuliah + SKS Badge
+    const header = document.createElement('div');
+    header.className = 'tugas-card-header';
+
+    const mkWrap = document.createElement('div');
+    mkWrap.className = 'tugas-matkul fw-700 fs-md';
+    const dot = document.createElement('span');
+    dot.className = 'matkul-dot';
+    dot.style.background = mk.warna_label || '#4F46E5';
+    dot.setAttribute('aria-hidden', 'true');
+    const namaText = document.createTextNode(mk.nama_mk);
+    mkWrap.appendChild(dot);
+    mkWrap.appendChild(namaText);
+
+    const badgeWrap = document.createElement('div');
+    const badgeSks = document.createElement('span');
+    badgeSks.className = 'badge';
+    badgeSks.style.background = 'var(--c-primary-bg)';
+    badgeSks.style.color = 'var(--c-primary)';
+    badgeSks.textContent = mk.sks ? `${mk.sks} SKS` : '–';
+    badgeWrap.appendChild(badgeSks);
+
+    header.appendChild(mkWrap);
+    header.appendChild(badgeWrap);
+    card.appendChild(header);
+
+    // Meta: Kode MK, Dosen Pengampu, Jumlah Tugas
+    const meta = document.createElement('div');
+    meta.className = 'tugas-card-meta';
+    meta.style.display = 'flex';
+    meta.style.flexDirection = 'column';
+    meta.style.alignItems = 'flex-start';
+    meta.style.gap = 'var(--sp-1)';
+
+    const kodeRow = document.createElement('div');
+    const kodeLbl = document.createElement('span');
+    kodeLbl.style.color = 'var(--c-text-muted)';
+    kodeLbl.textContent = 'Kode: ';
+    const kodeVal = document.createElement('span');
+    kodeVal.className = 'fw-600';
+    kodeVal.textContent = mk.kode_mk || '–';
+    kodeRow.appendChild(kodeLbl);
+    kodeRow.appendChild(kodeVal);
+
+    const dosenRow = document.createElement('div');
+    const dosenLbl = document.createElement('span');
+    dosenLbl.style.color = 'var(--c-text-muted)';
+    dosenLbl.textContent = 'Dosen: ';
+    const dosenVal = document.createTextNode(mk.dosen || '–');
+    dosenRow.appendChild(dosenLbl);
+    dosenRow.appendChild(dosenVal);
+
+    const tugasRow = document.createElement('div');
+    tugasRow.style.marginTop = 'var(--sp-1)';
+    const badgeTugas = document.createElement('span');
+    badgeTugas.className = 'badge';
+    badgeTugas.style.background = 'var(--c-bg)';
+    badgeTugas.style.color = 'var(--c-text-sec)';
+    badgeTugas.textContent = `${mk.jumlah_tugas || 0} Tugas Terhubung`;
+    tugasRow.appendChild(badgeTugas);
+
+    meta.appendChild(kodeRow);
+    meta.appendChild(dosenRow);
+    meta.appendChild(tugasRow);
+    card.appendChild(meta);
+
+    // Actions
+    const actions = document.createElement('div');
+    actions.className = 'tugas-card-actions';
+
+    const btnEdit = document.createElement('button');
+    btnEdit.className = 'btn btn-secondary btn-sm';
+    btnEdit.textContent = 'Ubah';
+    btnEdit.style.flex = '1';
+    btnEdit.addEventListener('click', () => openEditModal(mk));
+
+    const btnHapus = document.createElement('button');
+    btnHapus.className = 'btn btn-ghost btn-sm text-danger';
+    btnHapus.textContent = 'Hapus';
+    btnHapus.style.flex = '1';
+    btnHapus.addEventListener('click', () => openDeleteModal(mk));
+
+    actions.appendChild(btnEdit);
+    actions.appendChild(btnHapus);
+    card.appendChild(actions);
+
+    cardsEl.appendChild(card);
+  });
 }
 
 function renderTable(list) {
