@@ -467,6 +467,47 @@ export function updateSidebarCounts(ringkasan) {
   if (selesaiEl) selesaiEl.textContent = ringkasan.selesai ?? 0;
 }
 
+// ---- 24-Hour Time Select Helper (bebas AM/PM) ---- //
+
+export function setupTimeSelect24h(selectEl, defaultValue = '23:59') {
+  if (!selectEl) return;
+  selectEl.innerHTML = '';
+
+  const times = [];
+  for (let h = 0; h < 24; h++) {
+    const hh = String(h).padStart(2, '0');
+    times.push(`${hh}:00`, `${hh}:30`);
+  }
+  times.push('23:59');
+
+  times.forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t;
+    opt.textContent = t;
+    if (t === defaultValue) opt.selected = true;
+    selectEl.appendChild(opt);
+  });
+
+  selectEl.value = defaultValue;
+}
+
+export function setTimeSelect24hValue(selectEl, timeStr = '23:59') {
+  if (!selectEl) return;
+  const val = (timeStr || '23:59').slice(0, 5);
+
+  selectEl.querySelectorAll('option[data-custom="true"]').forEach(o => o.remove());
+
+  const exists = Array.from(selectEl.options).some(o => o.value === val);
+  if (!exists && /^\d{2}:\d{2}$/.test(val)) {
+    const opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = val;
+    opt.dataset.custom = 'true';
+    selectEl.insertBefore(opt, selectEl.firstChild);
+  }
+  selectEl.value = val;
+}
+
 // ---- Safe text helper ---- //
 export function safeText(str) {
   const el = document.createTextNode(str ?? '');

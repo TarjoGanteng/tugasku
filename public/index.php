@@ -199,10 +199,10 @@ renderHead('Dashboard', 'Dashboard tugas kuliah mahasiswa TugasKu - sistem manaj
             <div style="display:flex;gap:8px">
               <input type="date" class="form-input" id="field-deadline-date" name="deadline_date"
                      required aria-required="true" style="flex:1">
-              <input type="time" class="form-input" id="field-deadline-time" name="deadline_time"
-                     value="23:59" required aria-required="true" style="width:100px">
+              <select class="form-select" id="field-deadline-time" name="deadline_time"
+                      aria-label="Jam deadline (format 24 jam)" required aria-required="true" style="width:105px"></select>
             </div>
-            <div class="form-hint">Tanggal sebelum hari ini dinonaktifkan di date-picker.</div>
+            <div class="form-hint">Format jam 24 jam (WIB). Tanggal sebelum hari ini dinonaktifkan.</div>
           </div>
         </div>
 
@@ -271,7 +271,8 @@ import {
   openModal, closeModal,
   showFormErrors, clearFormErrors,
   showQuickStatusMenu, positionFloatingMenu, statusClass,
-  updateSidebarCounts, setupMobileDrawer
+  updateSidebarCounts, setupMobileDrawer,
+  setupTimeSelect24h, setTimeSelect24hValue
 } from './assets/js/ui.js';
 
 // ---- State ----
@@ -293,6 +294,7 @@ const tableWrap    = document.getElementById('tugas-table-wrap');
 // ---- Init ----
 setupMobileDrawer();
 setMinDeadlineDate();
+setupTimeSelect24h(document.getElementById('field-deadline-time'), '23:59');
 
 // SWR Cache Instant Display (Tampilkan cache dulu agar tidak ada loading jeda)
 try {
@@ -916,6 +918,7 @@ function clearTambahForm() {
   const form = document.getElementById('form-tambah-tugas');
   form.reset();
   clearFormErrors(form);
+  setTimeSelect24hValue(document.getElementById('field-deadline-time'), '23:59');
   document.getElementById('field-prioritas').value = 'Sedang';
   document.querySelectorAll('.segmented-item').forEach(b => {
     b.classList.toggle('active', b.dataset.pri === 'Sedang');

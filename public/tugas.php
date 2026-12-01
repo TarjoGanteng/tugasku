@@ -189,9 +189,10 @@ renderHead('Detail Tugas', 'Detail dan riwayat perubahan status tugas - TugasKu'
             </label>
             <div style="display:flex;gap:8px">
               <input type="date" class="form-input" id="ubah-deadline-date" name="deadline_date" style="flex:1">
-              <input type="time" class="form-input" id="ubah-deadline-time" name="deadline_time" style="width:100px">
+              <select class="form-select" id="ubah-deadline-time" name="deadline_time"
+                      aria-label="Jam deadline (format 24 jam)" style="width:105px"></select>
             </div>
-            <div class="form-hint">Ubah deadline hanya jika perlu (tanggal lampau diblokir).</div>
+            <div class="form-hint">Format jam 24 jam (WIB). Ubah deadline hanya jika perlu.</div>
           </div>
         </div>
 
@@ -257,7 +258,8 @@ import {
   formatDeadlineText, formatSisaWaktu,
   openModal, closeModal,
   showFormErrors, clearFormErrors,
-  updateSidebarCounts, setupMobileDrawer
+  updateSidebarCounts, setupMobileDrawer,
+  setupTimeSelect24h, setTimeSelect24hValue
 } from './assets/js/ui.js';
 
 // ---- Get tugas ID from URL ----
@@ -269,6 +271,7 @@ let countdownTimer = null;
 let waktuServer    = null;
 
 setupMobileDrawer();
+setupTimeSelect24h(document.getElementById('ubah-deadline-time'), '23:59');
 
 // ---- Load Detail ----
 if (!tugasId || isNaN(tugasId)) {
@@ -575,8 +578,10 @@ function fillUbahForm(tugas) {
   const dl = new Date(tugas.deadline.replace(' ', 'T') + '+07:00');
   document.getElementById('ubah-deadline-date').value =
     dl.toLocaleDateString('sv-SE'); // YYYY-MM-DD
-  document.getElementById('ubah-deadline-time').value =
-    dl.toTimeString().slice(0, 5);
+  setTimeSelect24hValue(
+    document.getElementById('ubah-deadline-time'),
+    dl.toTimeString().slice(0, 5)
+  );
 
   // Prioritas segmented
   document.querySelectorAll('.ubah-pri').forEach(b => {
