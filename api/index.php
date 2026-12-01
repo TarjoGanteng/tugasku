@@ -20,6 +20,7 @@ $pages = [
     '/'               => 'index.php',
     '/index.php'      => 'index.php',
     '/login.php'      => 'login.php',
+    '/register.php'   => 'register.php',
     '/cari.php'       => 'cari.php',
     '/tugas.php'      => 'tugas.php',
     '/matakuliah.php' => 'matakuliah.php',

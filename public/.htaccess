@@ -12,6 +12,7 @@ RewriteRule ^api/(.*)$ api/index.php [L,QSA]
 # Route PHP pages
 RewriteRule ^$ index.php [L,QSA]
 RewriteRule ^login/?$ login.php [L,QSA]
+RewriteRule ^register/?$ register.php [L,QSA]
 RewriteRule ^cari/?$ cari.php [L,QSA]
 RewriteRule ^tugas/?$ tugas.php [L,QSA]
 RewriteRule ^matakuliah/?$ matakuliah.php [L,QSA]

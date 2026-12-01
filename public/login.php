@@ -75,6 +75,10 @@ renderHead('Masuk', 'Masuk ke ruang kerja TugasKu - Aplikasi Web INF60285', fals
       </button>
     </form>
 
+    <div style="text-align:center;margin-top:16px;font-size:var(--fs-sm);color:var(--c-text-sec)">
+      Belum punya akun? <a href="register.php" style="font-weight:600;color:var(--c-primary)">Buat akun baru</a>
+    </div>
+
     <div class="login-demo-box">
       <div>
         <div><strong>Akun Demo:</strong> <code>mahasiswa</code></div>

@@ -106,5 +106,9 @@ export const api = {
     method: 'POST',
     body: JSON.stringify({ username, password }),
   }),
+  register:      (data) => apiFetch('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
   logout:        () => apiFetch('/auth/logout', { method: 'POST', body: JSON.stringify({}) }),
 };

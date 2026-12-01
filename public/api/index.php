@@ -111,6 +111,14 @@ try {
         Response::success(null, 'Berhasil keluar dari akun.');
     }
 
+    if ($method === 'POST' && $path === '/auth/register') {
+        $result = Auth::register($pdo, $body);
+        if (!$result['ok']) {
+            Response::validationError($result['errors'], 'Periksa kembali data pendaftaran.');
+        }
+        Response::success($result['user'], 'Akun berhasil dibuat.', 201);
+    }
+
     // --- GET /api/ringkasan ---
     if ($method === 'GET' && $path === '/ringkasan') {
         $ringkasan = $tugasRepo->getRingkasan();
