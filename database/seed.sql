@@ -9,7 +9,12 @@ SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE log_status_tugas;
 TRUNCATE TABLE tugas;
 TRUNCATE TABLE mata_kuliah;
+TRUNCATE TABLE users;
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- Akun Mahasiswa Default (password: tugasku123)
+INSERT INTO users (id_user, username, nama, nim, password, role) VALUES
+(1, 'mahasiswa', 'Kelompok 02', 'INF60285 • UNY', '$2y$10$DadlRhv7lqjdD18.8jSLAOlhKp0T.RmZGHPysRoe4Kom4RGtQ.nNu', 'Mahasiswa');
 
 -- 5 Mata Kuliah
 INSERT INTO mata_kuliah (id_mk, kode_mk, nama_mk, dosen, sks, warna_label) VALUES

@@ -42,3 +42,14 @@ CREATE TABLE IF NOT EXISTS log_status_tugas (
   CONSTRAINT fk_log_tugas FOREIGN KEY (id_tugas) REFERENCES tugas (id_tugas) ON DELETE CASCADE,
   INDEX idx_log_tugas (id_tugas, waktu_perubahan)
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS users (
+  id_user     INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  username    VARCHAR(50)  NOT NULL UNIQUE,
+  nama        VARCHAR(100) NOT NULL,
+  nim         VARCHAR(30)  NULL,
+  password    VARCHAR(255) NOT NULL,
+  role        VARCHAR(30)  NOT NULL DEFAULT 'Mahasiswa',
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;

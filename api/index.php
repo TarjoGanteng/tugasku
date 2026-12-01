@@ -19,6 +19,7 @@ if (preg_match('#^/api(/|$)#', $path)) {
 $pages = [
     '/'               => 'index.php',
     '/index.php'      => 'index.php',
+    '/login.php'      => 'login.php',
     '/cari.php'       => 'cari.php',
     '/tugas.php'      => 'tugas.php',
     '/matakuliah.php' => 'matakuliah.php',

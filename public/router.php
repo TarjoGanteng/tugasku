@@ -21,6 +21,8 @@ if (strpos($uri, '/api') === 0) {
 $map = [
     '/'            => '/index.php',
     '/index.php'   => '/index.php',
+    '/login.php'   => '/login.php',
+    '/login'       => '/login.php',
     '/cari.php'    => '/cari.php',
     '/cari'        => '/cari.php',
     '/tugas.php'   => '/tugas.php',

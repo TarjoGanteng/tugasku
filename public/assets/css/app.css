@@ -2048,3 +2048,297 @@ input, select, textarea {
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--c-border); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--c-text-muted); }
+
+/* ---- Account & Auth (Opsi C) ---- */
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: var(--sp-4);
+  border-top: 1.5px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.sidebar-account-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-2);
+  border-radius: var(--r-btn);
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+}
+
+.account-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--c-primary) 0%, #6366F1 100%);
+  color: #fff;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+
+.account-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.account-name {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--c-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.account-sub {
+  font-size: 11px;
+  color: var(--c-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-logout-sidebar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: 8px var(--sp-3);
+  border-radius: var(--r-btn);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  color: #DC2626;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+
+.btn-logout-sidebar:hover {
+  background: #FEF2F2;
+  border-color: #FECACA;
+}
+
+/* Topbar Avatar Mobile (< 1024px) */
+.topbar-user-wrap {
+  display: none;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.topbar-avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1.5px solid var(--c-border);
+  background: var(--c-surface);
+  cursor: pointer;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.topbar-avatar-btn:hover,
+.topbar-avatar-btn[aria-expanded="true"] {
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px var(--c-primary-soft);
+}
+
+.topbar-avatar-btn .account-avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 11px;
+}
+
+.topbar-user-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 220px;
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-lg);
+  padding: var(--sp-3);
+  z-index: 200;
+  display: none;
+  animation: fadeIn var(--t-fast);
+}
+
+.topbar-user-menu.open {
+  display: block;
+}
+
+.topbar-user-menu-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-3);
+  margin-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.topbar-user-logout {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: 8px var(--sp-3);
+  border: none;
+  border-radius: var(--r-btn);
+  background: transparent;
+  color: #DC2626;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.topbar-user-logout:hover {
+  background: #FEF2F2;
+}
+
+@media (max-width: 1023px) {
+  .topbar-user-wrap {
+    display: inline-flex;
+  }
+}
+
+/* Mobile Drawer Account Footer */
+.mobile-drawer-account {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1.5px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.mobile-drawer-account-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+/* ---- Login Page ---- */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  background: radial-gradient(circle at top right, rgba(79, 70, 229, 0.08), transparent 45%), var(--c-bg);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 410px;
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-lg);
+  padding: var(--sp-6);
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: var(--sp-5);
+}
+
+.login-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--c-primary);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--sp-3);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+}
+
+.login-title {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--c-text);
+  margin: 0 0 4px 0;
+}
+
+.login-subtitle {
+  font-size: var(--fs-sm);
+  color: var(--c-text-sec);
+  margin: 0;
+}
+
+.login-alert {
+  display: none;
+  padding: var(--sp-3);
+  border-radius: var(--r-btn);
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+  font-size: var(--fs-sm);
+  margin-bottom: var(--sp-4);
+}
+
+.login-alert.show {
+  display: block;
+}
+
+.login-password-wrap {
+  position: relative;
+}
+
+.login-password-wrap .form-control {
+  padding-right: 42px;
+}
+
+.login-eye-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--c-text-muted);
+  cursor: pointer;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-eye-btn:hover {
+  color: var(--c-text);
+}
+
+.login-demo-box {
+  margin-top: var(--sp-5);
+  padding: var(--sp-3);
+  border-radius: var(--r-btn);
+  background: var(--c-bg);
+  border: 1px dashed var(--c-border);
+  font-size: var(--fs-xs);
+  color: var(--c-text-sec);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.login-footer-link {
+  margin-top: var(--sp-4);
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}

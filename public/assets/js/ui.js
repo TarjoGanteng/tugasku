@@ -3,6 +3,7 @@
  * StatusBadge, UrgentBadge, formatDeadline, fokus trap, sidebar, dll.
  * §11: pakai textContent bukan innerHTML untuk data pengguna
  */
+import { api } from './api.js';
 
 // ---- Badge Renderers ---- //
 
@@ -381,6 +382,8 @@ export function showQuickStatusMenu(btn, currentStatus, onSelect) {
 // ---- Mobile Drawer ---- //
 
 export function setupMobileDrawer() {
+  setupAuthControls();
+
   const fab     = document.querySelector('.mobile-fab');
   const overlay = document.querySelector('.mobile-drawer-overlay');
 
@@ -402,6 +405,53 @@ export function setupMobileDrawer() {
   // Close drawer when link clicked
   overlay.querySelectorAll('.mobile-drawer-item').forEach(item => {
     item.addEventListener('click', closeDrawer);
+  });
+}
+
+// ---- Auth Controls (Topbar Avatar Mobile & Log Out) ---- //
+
+export function setupAuthControls() {
+  const avatarBtn = document.getElementById('topbar-user-btn');
+  const userMenu  = document.getElementById('topbar-user-menu');
+
+  if (avatarBtn && userMenu) {
+    avatarBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = userMenu.classList.toggle('open');
+      avatarBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!userMenu.contains(e.target) && !avatarBtn.contains(e.target)) {
+        userMenu.classList.remove('open');
+        avatarBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && userMenu.classList.contains('open')) {
+        userMenu.classList.remove('open');
+        avatarBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-action="logout"]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      try {
+        sessionStorage.removeItem('tugasku_cache_ringkasan');
+        sessionStorage.removeItem('tugasku_cache_tugas');
+        sessionStorage.removeItem('tugasku_cache_mk');
+      } catch (e) {}
+
+      try {
+        await api.logout();
+      } catch (e) {
+        // Fallback: tetap arahkan ke login.php
+      }
+      window.location.href = 'login.php';
+    });
   });
 }
 

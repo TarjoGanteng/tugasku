@@ -100,4 +100,11 @@ export const api = {
   createMK:      (data) => apiFetch('/matakuliah', { method: 'POST', body: JSON.stringify(data) }),
   updateMK:      (id, data) => apiFetch(`/matakuliah/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   hapusMK:       (id) => apiFetch(`/matakuliah/${id}`, { method: 'DELETE', body: JSON.stringify({ konfirmasi: true }) }),
+
+  // Autentikasi
+  login:         (username, password) => apiFetch('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ username, password }),
+  }),
+  logout:        () => apiFetch('/auth/logout', { method: 'POST', body: JSON.stringify({}) }),
 };

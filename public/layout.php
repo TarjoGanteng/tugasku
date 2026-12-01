@@ -10,6 +10,24 @@ date_default_timezone_set('Asia/Jakarta'); // WIB A06
 
 require_once dirname(__DIR__) . '/config/config.php';
 require_once dirname(__DIR__) . '/src/Db.php';
+require_once dirname(__DIR__) . '/src/Auth.php';
+
+/**
+ * Ambil data user aktif untuk komponen layout
+ */
+function getLayoutUser(): array {
+    if (!empty($GLOBALS['tugaskuUser']) && is_array($GLOBALS['tugaskuUser'])) {
+        return $GLOBALS['tugaskuUser'];
+    }
+    $user = Auth::getCurrentUser();
+    return $user ?? [
+        'nama'     => 'Kelompok 02',
+        'nim'      => 'INF60285 • UNY',
+        'username' => 'mahasiswa',
+        'role'     => 'Mahasiswa',
+        'initials' => 'K2',
+    ];
+}
 
 /**
  * Render topbar HTML
@@ -51,6 +69,30 @@ function renderTopbar(string $activePage = 'dashboard'): void {
         </svg>
         Tambah Tugas
       </a>
+
+      <?php $u = getLayoutUser(); ?>
+      <div class="topbar-user-wrap" id="topbar-user-wrap">
+        <button type="button" class="topbar-avatar-btn" id="topbar-user-btn"
+                aria-label="Menu akun <?= htmlspecialchars($u['nama']) ?>"
+                aria-haspopup="true" aria-expanded="false" aria-controls="topbar-user-menu">
+          <span class="account-avatar" aria-hidden="true"><?= htmlspecialchars($u['initials'] ?? 'K2') ?></span>
+        </button>
+        <div class="topbar-user-menu" id="topbar-user-menu" role="menu">
+          <div class="topbar-user-menu-header">
+            <span class="account-avatar" aria-hidden="true"><?= htmlspecialchars($u['initials'] ?? 'K2') ?></span>
+            <div class="account-info">
+              <div class="account-name"><?= htmlspecialchars($u['nama']) ?></div>
+              <div class="account-sub"><?= htmlspecialchars($u['nim'] ?: ('@' . $u['username'])) ?></div>
+            </div>
+          </div>
+          <button type="button" class="topbar-user-logout" data-action="logout" role="menuitem">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            Log Out
+          </button>
+        </div>
+      </div>
     </header>
     <?php
 }
@@ -111,6 +153,23 @@ function renderSidebar(string $activePage = 'dashboard'): void {
           </a>
         </div>
       </div>
+
+      <?php $u = getLayoutUser(); ?>
+      <div class="sidebar-footer">
+        <div class="sidebar-account-card">
+          <span class="account-avatar" aria-hidden="true"><?= htmlspecialchars($u['initials'] ?? 'K2') ?></span>
+          <div class="account-info">
+            <div class="account-name"><?= htmlspecialchars($u['nama']) ?></div>
+            <div class="account-sub"><?= htmlspecialchars($u['nim'] ?: ('@' . $u['username'])) ?></div>
+          </div>
+        </div>
+        <button type="button" class="btn-logout-sidebar" data-action="logout" aria-label="Keluar dari akun">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+          </svg>
+          Log Out
+        </button>
+      </div>
     </aside>
     <?php
 }
@@ -156,6 +215,23 @@ function renderMobileBar(): void {
             Mata Kuliah
           </a>
         </nav>
+
+        <?php $u = getLayoutUser(); ?>
+        <div class="mobile-drawer-account">
+          <div class="mobile-drawer-account-row">
+            <span class="account-avatar" aria-hidden="true"><?= htmlspecialchars($u['initials'] ?? 'K2') ?></span>
+            <div class="account-info">
+              <div class="account-name"><?= htmlspecialchars($u['nama']) ?></div>
+              <div class="account-sub"><?= htmlspecialchars($u['nim'] ?: ('@' . $u['username'])) ?></div>
+            </div>
+          </div>
+          <button type="button" class="btn-logout-sidebar" data-action="logout" aria-label="Keluar dari akun">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            Log Out
+          </button>
+        </div>
       </div>
     </div>
     <?php
@@ -164,7 +240,10 @@ function renderMobileBar(): void {
 /**
  * Render opening <html> tags + head
  */
-function renderHead(string $title = 'TugasKu', string $desc = 'Sistem Manajemen Tugas Mahasiswa'): void {
+function renderHead(string $title = 'TugasKu', string $desc = 'Sistem Manajemen Tugas Mahasiswa', bool $requireAuth = true): void {
+    if ($requireAuth) {
+        $GLOBALS['tugaskuUser'] = Auth::requirePageAuth();
+    }
     ?>
 <!DOCTYPE html>
 <html lang="id">

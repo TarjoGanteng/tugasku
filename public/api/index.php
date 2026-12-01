@@ -18,6 +18,7 @@ require_once dirname(__DIR__, 2) . '/src/Validator.php';
 require_once dirname(__DIR__, 2) . '/src/StatusFlow.php';
 require_once dirname(__DIR__, 2) . '/src/TugasRepository.php';
 require_once dirname(__DIR__, 2) . '/src/MataKuliahRepository.php';
+require_once dirname(__DIR__, 2) . '/src/Auth.php';
 
 // CORS untuk dev lokal
 header('Access-Control-Allow-Origin: *');
@@ -78,6 +79,38 @@ function waktuServer(): string {
 // =============================================
 
 try {
+    // --- AUTH ENDPOINTS ---
+    if ($method === 'GET' && $path === '/auth/me') {
+        $user = Auth::getCurrentUser($pdo);
+        if (!$user) {
+            Response::error('UNAUTHORIZED', 'Sesi telah berakhir.', 401);
+        }
+        Response::success($user, 'Data akun aktif.');
+    }
+
+    if ($method === 'POST' && $path === '/auth/login') {
+        $username = Validator::sanitizeString($body['username'] ?? '');
+        $password = (string)($body['password'] ?? '');
+
+        $fields = [];
+        if ($username === '') $fields['username'] = 'Username wajib diisi.';
+        if ($password === '') $fields['password'] = 'Password wajib diisi.';
+        if (!empty($fields)) {
+            Response::validationError($fields, 'Lengkapi username dan password.');
+        }
+
+        $user = Auth::attemptLogin($pdo, $username, $password);
+        if (!$user) {
+            Response::error('UNAUTHORIZED', 'Username atau password salah.', 401);
+        }
+        Response::success($user, 'Login berhasil.');
+    }
+
+    if ($method === 'POST' && $path === '/auth/logout') {
+        Auth::logout();
+        Response::success(null, 'Berhasil keluar dari akun.');
+    }
+
     // --- GET /api/ringkasan ---
     if ($method === 'GET' && $path === '/ringkasan') {
         $ringkasan = $tugasRepo->getRingkasan();
