@@ -19,16 +19,16 @@ class StatusFlow
      * @return array ['berubah' => bool, 'tugas' => array|null]
      * @throws Exception jika id tidak ada (404) atau DB error
      */
-    public function ubahStatus(int $idTugas, string $statusBaru): array
+    public function ubahStatus(int $idTugas, string $statusBaru, int $userId = 1): array
     {
         $this->pdo->beginTransaction();
 
         try {
             // Lock baris untuk atomic update (BR-08)
             $stmt = $this->pdo->prepare(
-                'SELECT id_tugas, status FROM tugas WHERE id_tugas = :id FOR UPDATE'
+                'SELECT id_tugas, status FROM tugas WHERE id_tugas = :id AND id_user = :uid FOR UPDATE'
             );
-            $stmt->execute([':id' => $idTugas]);
+            $stmt->execute([':id' => $idTugas, ':uid' => $userId]);
             $tugas = $stmt->fetch();
 
             if (!$tugas) {
@@ -50,12 +50,13 @@ class StatusFlow
             $updateSql = "UPDATE tugas SET status = :status,
                           selesai_pada = IF(:is_selesai = 1, NOW(), NULL),
                           updated_at = NOW()
-                          WHERE id_tugas = :id";
+                          WHERE id_tugas = :id AND id_user = :uid";
             $stmtUpdate = $this->pdo->prepare($updateSql);
             $stmtUpdate->execute([
                 ':status'     => $statusBaru,
                 ':is_selesai' => ($statusBaru === 'Selesai') ? 1 : 0,
                 ':id'         => $idTugas,
+                ':uid'        => $userId,
             ]);
 
             // INSERT log (BR-05)

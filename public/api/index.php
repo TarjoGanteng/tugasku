@@ -119,16 +119,23 @@ try {
         Response::success($result['user'], 'Akun berhasil dibuat.', 201);
     }
 
+    // Identifikasi user aktif untuk isolasi data per akun
+    $currentUser = Auth::getCurrentUser($pdo);
+    if (!$currentUser) {
+        Response::error('UNAUTHORIZED', 'Sesi telah berakhir. Silakan login kembali.', 401);
+    }
+    $userId = max(1, (int)($currentUser['id_user'] ?? 1));
+
     // --- GET /api/ringkasan ---
     if ($method === 'GET' && $path === '/ringkasan') {
-        $ringkasan = $tugasRepo->getRingkasan();
+        $ringkasan = $tugasRepo->getRingkasan($userId);
         $ringkasan['waktu_server'] = waktuServer();
         Response::success($ringkasan, 'Ringkasan berhasil diambil.');
     }
 
     // --- GET /api/matakuliah ---
     if ($method === 'GET' && $path === '/matakuliah') {
-        $daftar = $mkRepo->getDaftar();
+        $daftar = $mkRepo->getDaftar($userId);
         Response::success($daftar, '', 200, [
             'total_hasil' => count($daftar),
             'total_semua' => count($daftar),
@@ -137,7 +144,7 @@ try {
 
     // --- POST /api/matakuliah ---
     if ($method === 'POST' && $path === '/matakuliah') {
-        $errors = $mkRepo->validate($body);
+        $errors = $mkRepo->validate($body, null, $userId);
         if (!empty($errors)) {
             Response::validationError($errors);
         }
@@ -150,14 +157,14 @@ try {
             'warna_label' => trim($body['warna_label'] ?? ''),
         ];
 
-        $mk = $mkRepo->create($data);
+        $mk = $mkRepo->create($data, $userId);
         Response::success($mk, 'Mata kuliah berhasil ditambahkan.', 201);
     }
 
     // --- PUT /api/matakuliah/{id} ---
     if ($method === 'PUT' && preg_match('#^/matakuliah/(\d+)$#', $path, $m)) {
         $id = (int)$m[1];
-        $errors = $mkRepo->validate($body, $id);
+        $errors = $mkRepo->validate($body, $id, $userId);
         if (!empty($errors)) {
             Response::validationError($errors);
         }
@@ -170,7 +177,7 @@ try {
             'warna_label' => trim($body['warna_label'] ?? ''),
         ];
 
-        $mk = $mkRepo->update($id, $data);
+        $mk = $mkRepo->update($id, $data, $userId);
         if ($mk === null) {
             Response::notFound('Mata kuliah tidak ditemukan.');
         }
@@ -180,7 +187,7 @@ try {
     // --- DELETE /api/matakuliah/{id} ---
     if ($method === 'DELETE' && preg_match('#^/matakuliah/(\d+)$#', $path, $m)) {
         $id = (int)$m[1];
-        $result = $mkRepo->delete($id);
+        $result = $mkRepo->delete($id, $userId);
 
         switch ($result) {
             case 'NOT_FOUND':
@@ -241,8 +248,8 @@ try {
             Response::validationError(['tempo' => 'Nilai tempo tidak valid.']);
         }
 
-        $daftar     = $tugasRepo->getDaftar($params);
-        $totalSemua = count($tugasRepo->getDaftar()); // total tanpa filter
+        $daftar     = $tugasRepo->getDaftar($params, $userId);
+        $totalSemua = count($tugasRepo->getDaftar([], $userId)); // total tanpa filter
 
         Response::success($daftar, '', 200, [
             'total_hasil' => count($daftar),
@@ -254,7 +261,7 @@ try {
     // --- GET /api/tugas/{id} ---
     if ($method === 'GET' && preg_match('#^/tugas/(\d+)$#', $path, $m)) {
         $id    = (int)$m[1];
-        $tugas = $tugasRepo->getById($id);
+        $tugas = $tugasRepo->getById($id, $userId);
         if ($tugas === null) {
             Response::notFound('Tugas tidak ditemukan.');
         }
@@ -269,7 +276,7 @@ try {
 
         // Validasi field
         $judul    = $v->validateJudul($body['judul'] ?? null);
-        $idMk     = $v->validateIdMk($body['id_mk'] ?? null, $pdo);
+        $idMk     = $v->validateIdMk($body['id_mk'] ?? null, $pdo, $userId);
         $deadline = $v->validateDeadline($body['deadline'] ?? null, true);
         $prioritas = $v->validatePrioritas($body['prioritas'] ?? null);
         $deskripsi = $v->validateDeskripsi($body['deskripsi'] ?? null);
@@ -284,7 +291,7 @@ try {
             'deadline'  => $deadline,
             'prioritas' => $prioritas,
             'deskripsi' => $deskripsi,
-        ]);
+        ], $userId);
         $tugas['waktu_server'] = waktuServer();
         Response::success($tugas, 'Tugas berhasil ditambahkan.', 201);
     }
@@ -298,7 +305,7 @@ try {
         $v->validateNoForbiddenFields($body);
 
         // Ambil deadline saat ini untuk BR-02 (ubah field lain tanpa mengubah deadline)
-        $currentDeadline = $tugasRepo->getDeadline($id);
+        $currentDeadline = $tugasRepo->getDeadline($id, $userId);
         if ($currentDeadline === null) {
             Response::notFound('Tugas tidak ditemukan.');
         }
@@ -308,7 +315,7 @@ try {
         $checkPast = $deadlineChanged; // hanya cek past jika deadline diubah (BR-02)
 
         $judul    = $v->validateJudul($body['judul'] ?? null);
-        $idMk     = $v->validateIdMk($body['id_mk'] ?? null, $pdo);
+        $idMk     = $v->validateIdMk($body['id_mk'] ?? null, $pdo, $userId);
         $deadline = $deadlineChanged
             ? $v->validateDeadline($body['deadline'] ?? null, true)
             : $currentDeadline; // gunakan deadline lama
@@ -325,7 +332,7 @@ try {
             'deadline'  => $deadline,
             'prioritas' => $prioritas,
             'deskripsi' => $deskripsi,
-        ]);
+        ], $userId);
 
         if ($tugas === null) {
             Response::notFound('Tugas tidak ditemukan.');
@@ -345,8 +352,8 @@ try {
         }
 
         try {
-            $result = $statusFlow->ubahStatus($id, $status);
-            $tugas  = $tugasRepo->getById($id);
+            $result = $statusFlow->ubahStatus($id, $status, $userId);
+            $tugas  = $tugasRepo->getById($id, $userId);
             if ($tugas) $tugas['waktu_server'] = waktuServer();
             Response::success(array_merge($result, ['tugas' => $tugas]), 'Status diperbarui.');
         } catch (RuntimeException $e) {
@@ -368,12 +375,12 @@ try {
         }
 
         // Cek ada tidak
-        $existing = $tugasRepo->getById($id);
+        $existing = $tugasRepo->getById($id, $userId);
         if ($existing === null) {
             Response::notFound('Tugas tidak ditemukan.');
         }
 
-        $deleted = $tugasRepo->delete($id);
+        $deleted = $tugasRepo->delete($id, $userId);
         if (!$deleted) {
             Response::notFound('Tugas tidak ditemukan.');
         }

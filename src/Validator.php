@@ -49,7 +49,7 @@ class Validator
     /**
      * Validasi id_mk
      */
-    public function validateIdMk(mixed $value, PDO $pdo): int
+    public function validateIdMk(mixed $value, PDO $pdo, int $userId = 1): int
     {
         if ($value === null || $value === '') {
             $this->errors['id_mk'] = 'Mata kuliah wajib dipilih.';
@@ -62,8 +62,8 @@ class Validator
         }
 
         $id = (int)$value;
-        $stmt = $pdo->prepare('SELECT id_mk FROM mata_kuliah WHERE id_mk = :id');
-        $stmt->execute([':id' => $id]);
+        $stmt = $pdo->prepare('SELECT id_mk FROM mata_kuliah WHERE id_mk = :id AND id_user = :uid');
+        $stmt->execute([':id' => $id, ':uid' => $userId]);
         if (!$stmt->fetch()) {
             $this->errors['id_mk'] = 'Mata kuliah wajib dipilih.';
             return 0;

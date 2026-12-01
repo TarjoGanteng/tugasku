@@ -161,6 +161,11 @@ renderHead('Masuk', 'Masuk ke ruang kerja TugasKu - Aplikasi Web INF60285', fals
 
       try {
         await api.login(username, password);
+        try {
+          sessionStorage.removeItem('tugasku_cache_ringkasan');
+          sessionStorage.removeItem('tugasku_cache_tugas');
+          sessionStorage.removeItem('tugasku_cache_mk');
+        } catch (e) {}
         window.location.href = 'index.php';
       } catch (err) {
         showError(err.message || 'Username atau password salah.');

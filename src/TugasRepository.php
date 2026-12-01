@@ -59,10 +59,10 @@ class TugasRepository
      * BR-03: diurutkan deadline terdekat, Selesai di bawah
      * NFR-05: satu query dengan JOIN (no N+1)
      */
-    public function getDaftar(array $params = []): array
+    public function getDaftar(array $params = [], int $userId = 1): array
     {
-        $conditions = [];
-        $bindings = [];
+        $conditions = ['t.id_user = :uid'];
+        $bindings = [':uid' => $userId];
 
         // Filter q (pencarian judul) - FR-08
         $q = isset($params['q']) ? trim($params['q']) : '';
@@ -172,7 +172,7 @@ class TugasRepository
     /**
      * GET /api/tugas/{id} - Detail tugas + riwayat log
      */
-    public function getById(int $id): ?array
+    public function getById(int $id, int $userId = 1): ?array
     {
         $stmt = $this->pdo->prepare(
             "SELECT t.*,
@@ -180,9 +180,9 @@ class TugasRepository
                     mk.nama_mk, mk.kode_mk, mk.dosen, mk.sks, mk.warna_label
              FROM tugas t
              INNER JOIN mata_kuliah mk ON t.id_mk = mk.id_mk
-             WHERE t.id_tugas = :id"
+             WHERE t.id_tugas = :id AND t.id_user = :uid"
         );
-        $stmt->execute([':id' => $id]);
+        $stmt->execute([':id' => $id, ':uid' => $userId]);
         $row = $stmt->fetch();
 
         if (!$row) return null;
@@ -207,30 +207,32 @@ class TugasRepository
      * FR-01: status selalu Belum (BR-06)
      * Proteksi duplikat: judul+id_mk+deadline identik dalam 10 detik
      */
-    public function create(array $data): array
+    public function create(array $data, int $userId = 1): array
     {
         // Cek duplikat (opsional - A11 anti-duplicate)
         $stmtDup = $this->pdo->prepare(
             "SELECT id_tugas FROM tugas
-             WHERE judul = :judul AND id_mk = :id_mk
+             WHERE id_user = :uid AND judul = :judul AND id_mk = :id_mk
              AND deadline = :deadline
              AND created_at >= DATE_SUB(NOW(), INTERVAL 10 SECOND)"
         );
         $stmtDup->execute([
+            ':uid'      => $userId,
             ':judul'    => $data['judul'],
             ':id_mk'    => $data['id_mk'],
             ':deadline' => $data['deadline'],
         ]);
         $existing = $stmtDup->fetch();
         if ($existing) {
-            return $this->getById((int)$existing['id_tugas']);
+            return $this->getById((int)$existing['id_tugas'], $userId);
         }
 
         $stmt = $this->pdo->prepare(
-            "INSERT INTO tugas (id_mk, judul, deskripsi, deadline, prioritas, status, selesai_pada)
-             VALUES (:id_mk, :judul, :deskripsi, :deadline, :prioritas, 'Belum', NULL)"
+            "INSERT INTO tugas (id_user, id_mk, judul, deskripsi, deadline, prioritas, status, selesai_pada)
+             VALUES (:id_user, :id_mk, :judul, :deskripsi, :deadline, :prioritas, 'Belum', NULL)"
         );
         $stmt->execute([
+            ':id_user'   => $userId,
             ':id_mk'     => $data['id_mk'],
             ':judul'     => $data['judul'],
             ':deskripsi' => $data['deskripsi'] ?: null,
@@ -239,14 +241,14 @@ class TugasRepository
         ]);
 
         $id = (int)$this->pdo->lastInsertId();
-        return $this->getById($id);
+        return $this->getById($id, $userId);
     }
 
     /**
      * PUT /api/tugas/{id} - Ubah detail tugas
      * Tidak boleh mengubah status, selesai_pada, id_tugas, created_at, updated_at
      */
-    public function update(int $id, array $data): ?array
+    public function update(int $id, array $data, int $userId = 1): ?array
     {
         $stmt = $this->pdo->prepare(
             "UPDATE tugas SET
@@ -256,7 +258,7 @@ class TugasRepository
                 deadline  = :deadline,
                 prioritas = :prioritas,
                 updated_at = NOW()
-             WHERE id_tugas = :id"
+             WHERE id_tugas = :id AND id_user = :uid"
         );
         $stmt->execute([
             ':id_mk'     => $data['id_mk'],
@@ -265,26 +267,27 @@ class TugasRepository
             ':deadline'  => $data['deadline'],
             ':prioritas' => $data['prioritas'],
             ':id'        => $id,
+            ':uid'       => $userId,
         ]);
 
         if ($stmt->rowCount() === 0) {
             // Cek apakah memang tidak ada
-            $check = $this->pdo->prepare('SELECT id_tugas FROM tugas WHERE id_tugas = :id');
-            $check->execute([':id' => $id]);
+            $check = $this->pdo->prepare('SELECT id_tugas FROM tugas WHERE id_tugas = :id AND id_user = :uid');
+            $check->execute([':id' => $id, ':uid' => $userId]);
             if (!$check->fetch()) return null;
         }
 
-        return $this->getById($id);
+        return $this->getById($id, $userId);
     }
 
     /**
      * DELETE /api/tugas/{id}
      * Log ikut terhapus via CASCADE
      */
-    public function delete(int $id): bool
+    public function delete(int $id, int $userId = 1): bool
     {
-        $stmt = $this->pdo->prepare('DELETE FROM tugas WHERE id_tugas = :id');
-        $stmt->execute([':id' => $id]);
+        $stmt = $this->pdo->prepare('DELETE FROM tugas WHERE id_tugas = :id AND id_user = :uid');
+        $stmt->execute([':id' => $id, ':uid' => $userId]);
         return $stmt->rowCount() > 0;
     }
 
@@ -292,17 +295,19 @@ class TugasRepository
      * GET /api/ringkasan - Statistik dashboard
      * BR-10: satu query agregat, persen = Selesai/total*100 dibulatkan
      */
-    public function getRingkasan(): array
+    public function getRingkasan(int $userId = 1): array
     {
-        $stmt = $this->pdo->query(
+        $stmt = $this->pdo->prepare(
             "SELECT
                 COUNT(*) AS total,
                 SUM(status = 'Belum') AS belum,
                 SUM(status = 'Dalam Proses') AS dalam_proses,
                 SUM(status = 'Selesai') AS selesai,
                 SUM(status != 'Selesai' AND deadline < DATE_ADD(NOW(), INTERVAL 24 HOUR)) AS urgent
-             FROM tugas"
+             FROM tugas
+             WHERE id_user = :uid"
         );
+        $stmt->execute([':uid' => $userId]);
         $row = $stmt->fetch();
 
         $total        = (int)$row['total'];
@@ -322,10 +327,10 @@ class TugasRepository
     /**
      * Cek apakah deadline sudah lewat (untuk validasi PUT)
      */
-    public function getDeadline(int $id): ?string
+    public function getDeadline(int $id, int $userId = 1): ?string
     {
-        $stmt = $this->pdo->prepare('SELECT deadline FROM tugas WHERE id_tugas = :id');
-        $stmt->execute([':id' => $id]);
+        $stmt = $this->pdo->prepare('SELECT deadline FROM tugas WHERE id_tugas = :id AND id_user = :uid');
+        $stmt->execute([':id' => $id, ':uid' => $userId]);
         $row = $stmt->fetch();
         return $row ? $row['deadline'] : null;
     }
